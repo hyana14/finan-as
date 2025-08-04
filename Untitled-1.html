@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Gestão Financeira</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: linear-gradient(to bottom right, #d1fae5, #dbeafe);
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 40px;
+      color: #1f2937;
+    }
+    .container {
+      display: grid;
+      gap: 30px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    .transactions li {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+    .income {
+      color: #16a34a;
+    }
+    .expense {
+      color: #dc2626;
+    }
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    select, input, button {
+      padding: 10px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      cursor: pointer;
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Painel de Gestão Financeira</h1>
+  <form id="form-transacao">
+    <select id="mes">
+      <option value="Jan">Jan</option>
+      <option value="Feb">Feb</option>
+      <option value="Mar">Mar</option>
+      <option value="Abr">Abr</option>
+      <option value="Mai">Mai</option>
+      <option value="Jun">Jun</option>
+      <option value="Jul">Jul</option>
+      <option value="Ago">Ago</option>
+      <option value="Set">Set</option>
+      <option value="Out">Out</option>
+      <option value="Nov">Nov</option>
+      <option value="Dez">Dez</option>
+    </select>
+    <select id="tipo">
+      <option value="receita">Receita</option>
+      <option value="despesa">Despesa</option>
+    </select>
+    <input type="number" id="valor" placeholder="Valor em R$" />
+    <button type="submit">Adicionar</button>
+  </form>
+  <div class="container">
+    <div class="card">
+      <h2>Resumo Financeiro</h2>
+      <ul class="transactions" id="transacoes"></ul>
+    </div>
+    <div class="card">
+      <h2>Gráfico de Desempenho</h2>
+      <canvas id="financeChart" height="300"></canvas>
+    </div>
+  </div>
+  <footer>&copy; 2025 por <strong>nayhsevla@</strong></footer>
+  <script>
+    const transacoesEl = document.getElementById('transacoes');
+    const chart = new Chart(document.getElementById('financeChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: 'Receita',
+            data: [],
+            backgroundColor: '#4ade80'
+          },
+          {
+            label: 'Despesa',
+            data: [],
+            backgroundColor: '#f87171'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'top' },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ': R$ ' + context.raw.toLocaleString();
+              }
+            }
+          }
+        }
+      }
+    });
+
+    document.getElementById('form-transacao').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const mes = document.getElementById('mes').value;
+      const tipo = document.getElementById('tipo').value;
+      const valor = parseFloat(document.getElementById('valor').value);
+      if (!mes || isNaN(valor)) return;
+
+      const receitaValor = tipo === 'receita' ? valor : 0;
+      const despesaValor = tipo === 'despesa' ? valor : 0;
+
+      const novoItem = document.createElement('li');
+      novoItem.innerHTML = `<span>${mes}</span> <span class="income">+R$ ${receitaValor.toLocaleString()}</span> <span class="expense">-R$ ${despesaValor.toLocaleString()}</span>`;
+      transacoesEl.appendChild(novoItem);
+
+      const labelIndex = chart.data.labels.indexOf(mes);
+      if (labelIndex === -1) {
+        chart.data.labels.push(mes);
+        chart.data.datasets[0].data.push(receitaValor);
+        chart.data.datasets[1].data.push(despesaValor);
+      } else {
+        chart.data.datasets[0].data[labelIndex] += receitaValor;
+        chart.data.datasets[1].data[labelIndex] += despesaValor;
+      }
+      chart.update();
+
+      this.reset();
+    });
+  </script>
+</body>
+</html>
